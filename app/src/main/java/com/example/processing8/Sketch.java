@@ -23,6 +23,10 @@ public class Sketch extends PApplet {
     Farbe blau = new Farbe(50, 120, 205);
     Farbe weiss = new Farbe(255, 255, 255);
 
+    boolean gemischt = false;
+
+    Farbe ziel;
+
     public void settings() {
         fullScreen();
     }
@@ -30,6 +34,9 @@ public class Sketch extends PApplet {
     public void setup() {
 
         noStroke();
+
+        ziel = mische(0, 2, 1 ,0);
+
         y =20;
        // im= loadImage("hexe.png");
     }
@@ -41,9 +48,14 @@ public class Sketch extends PApplet {
         fill(175,125,85);
         ellipse(width/2, 2*height/3, 9*width/10, height/2);
 
+        //Brett
+        fill(175, 125, 85);
+        rect(width/4, height/10, width/2, height/5, 40);
+
+
         //Zielfarbe
-        fill(112, 161, 111);
-        rect(width/3, height/8, width/3, height/5);
+        fill(ziel.r, ziel.g, ziel.b);
+        ellipse(width/2, height/5, width/4, width/4);
 
         //roter Topf
         fill(rot.r,rot.g,rot.b);
@@ -61,22 +73,46 @@ public class Sketch extends PApplet {
         fill(weiss.r,weiss.g,weiss.b);
         ellipse(7*width/10, 4*height/5, width/6, width/6);
 
+        // Button Mischen
+        fill(168,230,207);
+        rect(11*width/20, height - 150, 4*width/10, 110, 55);
+        fill(60);
+        textSize(45);
+        textAlign(CENTER, CENTER);
+        text("Mischen", 3*width/4, height -95);
 
         float summe = rot.tropfen + gelb.tropfen + blau.tropfen + weiss.tropfen;
 
-        if (summe > 0) {
-            float r = pow(rot.r, rot.tropfen/summe) * pow(gelb.r, gelb.tropfen/summe)
-                    * pow(blau.r, blau.tropfen/summe) * pow(weiss.r, weiss.tropfen/summe); //Farben nach Anteil multiplizieren, wie echte Farbe: Blau + Gelb = Grün
-            float g = pow(rot.g, rot.tropfen/summe) * pow(gelb.g, gelb.tropfen/summe)
-                    * pow(blau.g, blau.tropfen/summe) * pow(weiss.g, weiss.tropfen/summe);
-            float b = pow(rot.b, rot.tropfen/summe) * pow(gelb.b, gelb.tropfen/summe)
-                    * pow(blau.b, blau.tropfen/summe) * pow(weiss.b, weiss.tropfen/summe);
-            fill(r, g, b);
+        if (summe > 0 && gemischt) {
+
+        Farbe mischung = mische(rot.tropfen, gelb.tropfen, blau.tropfen, weiss.tropfen);
+        fill(mischung.r, mischung.g, mischung.b);
+
             ellipse(width/2, 2*height/3, width/4, width/4);
+        } else {
+            // tropfen rot
+            fill(rot.r, rot.g, rot.b);
+            ellipse(width/2 - width/20, 2*height/3 - width/20, rot.tropfen*width/25, rot.tropfen*width/25);
+
+            // tropfen gelb
+            fill(gelb.r, gelb.g, gelb.b);
+            ellipse(width/2 + width/20, 2*height/3 - width/20, gelb.tropfen*width/25, gelb.tropfen*width/25);
+
+            // tropfen blau
+            fill(blau.r, blau.g, blau.b);
+            ellipse(width/2 - width/20, 2*height/3 + width/20, blau.tropfen*width/25, blau.tropfen*width/25);
+
+            // tropfen weiss
+            fill(weiss.r, weiss.g, weiss.b);
+            ellipse(width/2 + width/20, 2*height/3 + width/20, weiss.tropfen*width/25, weiss.tropfen*width/25);
+
         }
     }
 
     public void mousePressed(){
+
+        gemischt = false;
+
         // rot
         if (dist(mouseX, mouseY, 3*width/10, 11*height/20) < width/12){
             rot.tropfen = rot.tropfen + 1;
@@ -93,5 +129,21 @@ public class Sketch extends PApplet {
         if (dist(mouseX, mouseY, 7*width/10, 4*height/5) < width/12){
             weiss.tropfen = weiss.tropfen + 1;
         }
+
+        if (mouseX > 11*width/20 && mouseX < 19*width/20&& mouseY > height - 150 && mouseY < height - 40){
+            gemischt = true;
+        }
+    }
+    public Farbe mische(int nRot, int nGelb, int nBlau, int nWeiss){
+        float summe = nRot +nGelb + nBlau + nWeiss;
+
+        float r = pow(rot.r, nRot/summe) * pow(gelb.r, nGelb/summe)
+                * pow(blau.r, nBlau/summe) * pow(weiss.r, nWeiss/summe); //Farben nach Anteil multiplizieren, wie echte Farbe: Blau + Gelb = Grün
+        float g = pow(rot.g, nRot/summe) * pow(gelb.g, nGelb/summe)
+                * pow(blau.g, nBlau/summe) * pow(weiss.g, nWeiss/summe);
+        float b = pow(rot.b, nRot/summe) * pow(gelb.b, nGelb/summe)
+                * pow(blau.b, nBlau/summe) * pow(weiss.b, nWeiss/summe);
+
+        return new Farbe(round(r), round(g), round(b));
     }
 }
